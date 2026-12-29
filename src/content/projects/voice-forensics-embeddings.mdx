@@ -1,0 +1,114 @@
+---
+title: Voice forensics with speech embeddings
+summary: Using 128-dimensional speaker embeddings from 28,312 recordings, I built three models for a Coast Guard hoax-call scenario, matching a voice to a known speaker, classifying speaker sex and estimating age, and wrote an assessment of the ethical risks of inferring identity from voice.
+place: Speech data
+locator: none
+period: November to December 2025
+categories: ['Machine Learning', 'Artificial Intelligence']
+tools: [Python, scikit-learn, XGBoost, Speech embeddings, k-nearest neighbors, Classification, Regression]
+metric: { value: '0.98', label: 'validation F1, classifying speaker sex from voice' }
+featured: true
+order: 5
+status: published
+context: INFO 371, Advanced Methods in Data Science, University of Washington
+team: Pair project with Vincent Liu; one shared submission
+facts:
+  - { label: Data, value: '7,078 speakers × 4 recordings = 28,312 rows; each a 128-dimensional d-vector plus speaker ID, sex and age' }
+  - { label: Tasks, value: 'Speaker identification (matching), sex classification, age regression' }
+  - { label: Software, value: 'Python, scikit-learn, XGBoost, Google Colab' }
+metrics:
+  - { value: '28,312', label: 'training recordings from 7,078 speakers' }
+  - { value: '0.979', label: 'validation F1 for sex, cosine k-NN (vs 0.941 logistic)' }
+  - { value: '9.02 yrs', label: 'validation RMSE for age, XGBoost (vs 9.71 random forest)' }
+  - { value: '128', label: 'dimensions in each speaker embedding' }
+resumeLine: 'Built speaker identification, sex classification and age regression models on 128-dimensional speech embeddings (28,312 recordings, 7,078 speakers); a cosine-distance k-NN reached 0.98 validation F1 for sex and a tuned XGBoost regressor estimated age within 9.0 years RMSE on speakers held out of training.'
+---
+
+import BarChart from '../../components/BarChart.astro';
+
+## Overview
+
+The US Coast Guard answers about 16,000 Mayday calls a year, and roughly 1 percent are hoaxes. Each false alarm can send boats and aircraft out at a cost of $10,000 to $250,000. In one case a single caller made 28 hoax calls, disguising his voice each time.
+
+This course scenario asked: if every caller's voice were stored as a numeric embedding, could a model tell whether a new call came from a known caller? Could it also estimate the caller's sex and age? Vincent Liu and I built one model for each question and then looked hard at whether such a system should be built at all.
+
+## The problem
+
+Raw audio is difficult to model directly. A speaker embedding, or **d-vector**, compresses a recording into a fixed-length vector, produced by a neural network trained to tell speakers apart. Recordings from the same person land close together in that 128-dimensional space. Once a voice is a vector, ordinary machine learning applies. But the same features that make the vectors useful also make them sensitive: they encode identity.
+
+## Objectives
+
+- **Voice to speaker ID:** match each test recording to one of 7,078 known speakers.
+- **Voice to sex:** classify the speaker's self-identified sex (scored by F1).
+- **Voice to age:** estimate the speaker's age (scored by RMSE).
+- Assess the fairness, privacy and misuse risks of these models.
+
+## Data and preparation
+
+The training file has 28,312 rows: 7,078 speakers with four recordings each. Every row holds the speaker ID, self-identified sex, age and the 128 embedding values (d1 to d128). There are two hidden test sets: 14,156 recordings for speaker matching, and 8,802 for sex and age, all scored on class Kaggle leaderboards.
+
+The training data has more female recordings than male ones (16,568 vs 11,744), which is why F1 rather than accuracy is the right metric for the sex classifier. Rows with a missing label were dropped for each task.
+
+## Methodology
+
+**Speaker identification.** This is a matching task: every test speaker appears in training. I used **k-nearest neighbors** directly on the embeddings, with k = 3 and neighbors weighted by distance, so the closest of each speaker's four stored recordings carries the most weight. A second k-NN with k = 5 and uniform weights served as the comparison model.
+
+**Sex classification.** I held out a stratified 20% validation set and compared **L2-regularized logistic regression** with a **k-NN using cosine distance**. Embedding spaces like this are usually compared by angle rather than raw length, which is why cosine distance fits. The final model was retrained on all the data.
+
+**Age estimation.** Here I split by **speaker** rather than by row: 20% of speakers were held out entirely, so the model never saw any recording from a validation speaker. That gives an honest estimate of performance on new people. I compared a **random forest** baseline with a tuned **XGBoost** regressor (600 trees, learning rate 0.04, depth 6, subsampling and L1/L2 regularization), and clipped predictions to the 0 to 100 range.
+
+## Results
+
+<BarChart
+  title="Speaker sex: validation F1 by model"
+  data={[
+    { label: 'Logistic regression', value: 0.941 },
+    { label: 'Cosine k-NN', value: 0.979 },
+  ]}
+  format="dec3"
+  highlight="Cosine k-NN"
+  caption="Higher is better. Validation set: 20% of recordings, stratified by sex."
+/>
+
+<BarChart
+  title="Speaker age: validation RMSE by model, in years"
+  data={[
+    { label: 'Random forest', value: 9.71 },
+    { label: 'XGBoost (tuned)', value: 9.02 },
+  ]}
+  format="dec2"
+  highlight="XGBoost (tuned)"
+  caption="Lower is better. Validation set: 20% of speakers, none of whose recordings were used in training."
+/>
+
+The speaker identification predictions (k = 3) were scored on the class Kaggle leaderboard against the hidden test labels.
+
+## Key findings
+
+- **Embeddings carry far more than identity.** A simple nearest-neighbor model read speaker sex at 0.98 F1 from vectors that were trained only to tell speakers apart.
+- **Distance metric matters.** Cosine k-NN beat logistic regression by almost four points of F1. The structure that separates voices in this space is easier to use by angle than through a single linear boundary.
+- **Age is much harder.** Even the tuned model was off by about nine years (RMSE), which is reasonable for a broad age band but far too imprecise to identify an individual.
+
+## Ethics
+
+The course asked for this section to be written without AI tools. We argued that predictive models trained on historical data reproduce the inequalities already in that data. Our example was a loan-approval model trained on records of past denials, which learns to deny the same groups again and treats under-represented people unfairly. We also argued that building these models takes large collections of personal data, which can be reused for purposes the people in it never agreed to. For voice in particular, the course material also notes that voice characteristics sit on a spectrum and do not always match a person's sex assigned at birth or their gender identity. That is a further reason to be careful with a model that labels callers.
+
+## Applications
+
+Voice matching against known hoax callers is a real need for emergency dispatch. The same embedding approach underlies speaker verification in call centers and fraud detection. The lesson here is that such systems need per-group error reporting, human review and strict limits on what is inferred and stored.
+
+## Limitations
+
+- **The sex classifier's validation split was by recording, not speaker.** Recordings from the same person could appear in both training and validation, so 0.98 F1 is probably optimistic. The age task used a speaker-level split; the sex task should too.
+- **No local accuracy for speaker matching.** I scored it only on Kaggle; a held-out recording per speaker would give a local accuracy estimate.
+- **Embeddings came pre-computed.** I did not train the network that produced the d-vectors, so its own biases are untested here.
+
+## Future work
+
+- Redo the sex classifier with a speaker-level split and report F1 separately for each group.
+- Add an "unknown speaker" option to matching, which is what a real hoax-call system needs.
+- Report age error by age band, since one RMSE figure can hide much larger errors for older or younger speakers.
+
+## Resources
+
+This was a pair submission for INFO 371 with Vincent Liu. A cleaned-up version of the code will be posted once the course permits sharing it.

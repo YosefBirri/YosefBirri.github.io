@@ -11,7 +11,7 @@ export const CATEGORIES = [
 ] as const;
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
@@ -37,6 +37,8 @@ const projects = defineCollection({
       .array(z.object({ value: z.string(), label: z.string() }))
       .optional(),
     resumeLine: z.string().optional(),
+    // card image: one of the project's own outputs, served from /public
+    thumbnail: z.object({ src: z.string(), alt: z.string() }).optional(),
   }),
 });
 

@@ -22,7 +22,7 @@ const counts = Object.fromEntries(CATEGORIES.map((c) => [c, all.filter((p) => p.
     </div>
     <p class="status visually-hidden" aria-live="polite"></p>
     <div class="list">
-      {all.map((p) => <div id={p.id} class="item"><ProjectEntry project={p} headingLevel="h2" /></div>)}
+      {all.map((p) => <div id={p.id} class="item"><ProjectEntry project={p} headingLevel="h2" showThumb /></div>)}
     </div>
   </section>
 </Base>

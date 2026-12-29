@@ -86,6 +86,9 @@ const toc = headings.filter((h) => h.depth === 2);
   .prose :global(ul) { padding-left: 1.2rem; margin: 0 0 1em; }
   .prose :global(li) { margin-bottom: 0.6em; max-width: var(--measure); }
   .prose :global(code) { font-size: 0.88em; background: var(--paper-2); padding: 0.1em 0.35em; border-radius: 3px; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; margin: 1.25rem 0 1.5rem; font-size: var(--s-1); }
+  .prose :global(th), .prose :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  .prose :global(thead th) { font-weight: 620; border-bottom: 2px solid var(--ink); }
   .resume-line { margin-top: 3rem; padding: 1.25rem 1.5rem; background: var(--water-tint); border-radius: 6px; }
   .resume-line h2 { font-size: var(--s1) !important; margin: 0 0 0.6rem !important; }
   .resume-line p { margin: 0; }

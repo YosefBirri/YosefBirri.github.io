@@ -6,8 +6,9 @@ import Locator from './Locator.astro';
 interface Props {
   project: CollectionEntry<'projects'>;
   headingLevel?: 'h3' | 'h2';
+  showThumb?: boolean;
 }
-const { project, headingLevel = 'h3' } = Astro.props;
+const { project, headingLevel = 'h3', showThumb = false } = Astro.props;
 const d = project.data;
 const href = `/projects/${project.id}/`;
 const published = d.status === 'published';
@@ -22,6 +23,11 @@ const H = headingLevel;
     </p>
   </div>
   <div class="body">
+    {showThumb && d.thumbnail && (
+      <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
+        <img src={d.thumbnail.src} alt="" loading="lazy" decoding="async" width="640" height="360" />
+      </a>
+    )}
     <p class="place">{d.place}</p>
     <H class="title">
       {published ? <a href={href}>{d.title}</a> : d.title}
@@ -54,6 +60,8 @@ const H = headingLevel;
     color: var(--contour);
   }
   .label { font-size: var(--s-1); color: var(--ink-2); line-height: 1.35; margin-top: 0.2rem; }
+  .thumb { display: block; max-width: 440px; margin-bottom: 0.9rem; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .thumb img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .place { margin: 0 0 0.3rem; font-size: var(--s-1); color: var(--ink-2); }
   .title { font-size: var(--s1); margin-bottom: 0.6rem; }
   .title a { color: var(--ink); text-decoration: none; }

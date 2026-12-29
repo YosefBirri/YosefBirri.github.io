@@ -1,0 +1,103 @@
+---
+title: COVID-19 in US counties, 2020
+summary: Two interactive Mapbox GL JS maps of 2020 COVID-19 data for 3,103 US counties, a choropleth of cases per 1,000 residents and proportional symbols of total cases, with class breaks set from the distribution of the data.
+place: United States
+locator: us
+period: January 2026
+categories: ['Web GIS & App Development']
+tools: [Mapbox GL JS, JavaScript, Python, Cartographic design]
+metric: { value: '3,103', label: 'counties mapped' }
+order: 12
+status: published
+context: University of Washington web GIS coursework
+repo: https://github.com/YosefBirri/Covid-19-Mapped
+thumbnail: { src: '/img/projects/covid-county-maps/rates-map.webp', alt: 'Choropleth of 2020 COVID-19 case rates by US county in grey shades on a blue background' }
+facts:
+  - { label: Data, value: 'County case counts for 2020 (The New York Times), 2018 ACS 5-year population estimates, US Census county boundaries' }
+  - { label: Maps, value: 'Rates choropleth (polygons) and case-count proportional symbols (county centroids)' }
+  - { label: Projection, value: 'Web Mercator (EPSG:3857), per the published maps' }
+  - { label: My role, value: 'Sole developer: data preparation, classification, map design and code' }
+metrics:
+  - { value: '3,103', label: 'counties in each map' }
+  - { value: '64.4', label: 'median county rate, cases per 1,000 residents' }
+  - { value: '19.1 M', label: 'total cases across the mapped counties' }
+  - { value: '2', label: 'live interactive maps' }
+resumeLine: 'Built two interactive Mapbox GL JS maps of 2020 COVID-19 data for 3,103 US counties, a rate choropleth and a proportional-symbol case map, with hover popups, county highlighting and class breaks chosen from the data distribution in Python.'
+---
+
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+A raw case count and a rate tell different stories. Large counties will always have more cases; what matters for comparing risk is cases relative to population. I built two companion web maps of the 2020 data, one for each view, so the difference between them is visible at a glance.
+
+## The problem
+
+Mapping counts with a choropleth is one of the most common cartographic mistakes: big counties look worst simply because they are big. Counts belong in proportional symbols, and rates belong in a choropleth. Getting both right, with sensible class breaks, is a small but telling test of cartographic judgment.
+
+## Objectives
+
+- Map COVID-19 cases per 1,000 residents by county as a choropleth.
+- Map total cases by county as proportional symbols.
+- Make both interactive, with hover details and readable legends.
+
+## Data and preparation
+
+- **Cases:** 2020 county-level counts from The New York Times.
+- **Population:** 2018 American Community Survey 5-year estimates, used to calculate rates.
+- **Boundaries:** US Census Bureau county shapefile, converted to GeoJSON (polygons for the rates map, centroids for the counts map).
+
+I profiled the rate distribution with a short Python script (minimum, maximum, mean, median and percentiles) to inform the legend. Rates range from 4.5 to 291 cases per 1,000, with a median of 64.4 and 95% of counties below about 111. The map's breaks are 0, 50, 100, 150 and 300, which puts most counties in the middle of the scale instead of letting a few extreme counties flatten it.
+
+## Methodology
+
+**Rates map.** A choropleth with a grey sequential ramp, interpolated between the five break values with a Mapbox `interpolate` expression on the rate field. Hovering highlights the county boundary and shows the county name and rate.
+
+**Counts map.** Proportional circles at county centroids, sized and colored by case count with breaks at 0, 1,000, 5,000, 10,000 and 50,000. Hovering shows the county and its case count.
+
+Both maps share one JavaScript file that switches data, breaks, colors and legend by map type, and builds its legend from the same break values.
+
+## Results
+
+<Figure
+  src="/img/projects/covid-county-maps/rates-map.webp"
+  alt="Choropleth of 2020 COVID-19 cases per 1,000 residents by county in shades of grey, with a legend and map description panel"
+  caption="Cases per 1,000 residents, 2020. Several rural counties have the highest rates."
+  width={1600}
+  height={925}
+/>
+
+<Figure
+  src="/img/projects/covid-county-maps/counts-map.webp"
+  alt="Proportional red circles of 2020 COVID-19 case counts, largest over major metropolitan areas"
+  caption="Total confirmed cases, 2020. The largest circles sit over the major metropolitan areas."
+  width={1600}
+  height={923}
+/>
+
+## Key findings
+
+- **Rates and counts point to different places.** The highest rates were in small rural counties: Crowley County, Colorado (291 per 1,000), Trousdale County, Tennessee (225) and Dewey County, South Dakota (218). The largest case counts were in big metropolitan counties, peaking at about 756,000 cases.
+- **A few counties carry most of the volume.** 61 of 3,103 counties reported at least 50,000 cases.
+- **Data-driven breaks matter.** With 95% of counties below about 111 per 1,000, equal-interval classes up to 291 would have left most of the map in one or two shades.
+
+## Applications
+
+Public-health departments and journalists face the same choice for any disease, crime or event data. The two-map pattern (rates for risk, counts for burden) is the defensible default.
+
+## Limitations
+
+- **Mercator at national scale.** The published maps use Web Mercator, which distorts area across the country; an equal-area projection such as Albers would represent county sizes more faithfully.
+- **Case counts depend on testing,** which varied by place and over 2020.
+- **Population is from 2018,** two years before the case data.
+- **Small denominators.** Very small counties can have extreme rates from relatively few cases.
+
+## Future work
+
+- Re-project to an equal-area projection.
+- Add a time slider showing monthly progression through 2020.
+- Flag counties with very small populations, or use smoothed rates, to temper extreme values.
+
+## Resources
+
+Live maps: [cases per 1,000 residents](https://yosefbirri.github.io/Covid-19-Mapped/map1.html) and [case counts](https://yosefbirri.github.io/Covid-19-Mapped/map2.html). Source: [github.com/YosefBirri/Covid-19-Mapped](https://github.com/YosefBirri/Covid-19-Mapped). The project was completed in Professor Bo Zhao's web GIS course.

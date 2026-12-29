@@ -1,0 +1,24 @@
+---
+// A project output (map, screenshot) with its caption. Images open full size.
+interface Props {
+  src: string;
+  alt: string;
+  caption: string;
+  width?: number;
+  height?: number;
+}
+const { src, alt, caption, width, height } = Astro.props;
+---
+<figure class="fig">
+  <a href={src} class="frame" aria-label={`Open full-size image: ${alt}`}>
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </a>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .fig { margin: 2rem 0; }
+  .frame { display: block; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--paper-2); }
+  img { width: 100%; height: auto; }
+  figcaption { font-size: var(--s-1); color: var(--ink-2); margin-top: 0.6rem; max-width: var(--measure); }
+</style>

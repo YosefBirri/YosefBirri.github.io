@@ -1,0 +1,106 @@
+---
+title: Neural networks in PyTorch, from MNIST to CIFAR-10
+summary: Three image classifiers written in PyTorch, with a hyperparameter sweep on MNIST digits, a Fashion-MNIST network that cleared its 89% target, and a CIFAR-10 CNN. A failed CNN upgrade turned out to be a training bug, not a modeling result.
+place: Image data
+locator: none
+period: November to December 2025
+categories: ['Machine Learning', 'Artificial Intelligence']
+tools: [Python, PyTorch, Neural networks, CNNs]
+metric: { value: '97.7%', label: 'best test accuracy on MNIST digits' }
+order: 9
+status: published
+context: INFO 371, Advanced Methods in Data Science, University of Washington
+team: MNIST and CIFAR-10 labs individual; Fashion-MNIST was part of a pair problem set with Vincent Liu
+facts:
+  - { label: Data, value: 'MNIST (handwritten digits), Fashion-MNIST (60,000 training and 10,000 test images of clothing), CIFAR-10 (color images, 10,000 test images)' }
+  - { label: Software, value: 'PyTorch, Google Colab (GPU)' }
+metrics:
+  - { value: '97.68%', label: 'MNIST, 500 hidden units, batch 100' }
+  - { value: '89.4%', label: 'Fashion-MNIST test accuracy (target 89%)' }
+  - { value: '68.1%', label: 'CIFAR-10 test accuracy, two-block CNN' }
+  - { value: '6', label: 'MNIST hyperparameter combinations tested' }
+resumeLine: 'Implemented feed-forward and convolutional image classifiers in PyTorch (training loops, cross-entropy loss, Adam), reaching 97.7% on MNIST in a six-configuration hyperparameter sweep, 89.4% on Fashion-MNIST and 68.1% on CIFAR-10; diagnosed a non-learning CNN as an optimizer bound to the wrong model.'
+---
+
+import BarChart from '../../components/BarChart.astro';
+import LineChart from '../../components/LineChart.astro';
+
+## Overview
+
+These three exercises cover the core of training a neural network in PyTorch: defining layers, writing the training loop, picking a loss and optimizer, and evaluating on held-out data. They move from handwritten digits to clothing photos to small color images, each harder than the last.
+
+## The problem
+
+Classical models like random forests need hand-made features. Images have too many raw inputs for that (784 pixels for a 28 × 28 image, 3,072 values for a 32 × 32 color image), and the useful patterns are spatial. Neural networks learn the features themselves. The practical questions are how big the network should be, how to feed it data, and how to know whether it is actually learning.
+
+## Objectives
+
+- Build and train a feed-forward network on MNIST and measure how hidden-layer size and batch size affect accuracy.
+- Reach at least 89% test accuracy on Fashion-MNIST.
+- Build a convolutional network for CIFAR-10, then upgrade it with batch normalization, dropout and a third convolution block.
+
+## Data and preparation
+
+- **MNIST:** 28 × 28 grayscale digits, flattened to 784 inputs, 10 classes.
+- **Fashion-MNIST:** 60,000 training and 10,000 test images of 10 clothing types. Pixels were scaled to 0–1 and loaded in batches of 64.
+- **CIFAR-10:** 32 × 32 color images (3 channels) in 10 classes, with 10,000 test images, loaded in batches of 100.
+
+## Methodology
+
+**MNIST.** A network with one hidden layer (784 → hidden → 10) and ReLU activation, trained for 4 epochs with cross-entropy loss and the Adam optimizer (learning rate 0.001). I then trained all six combinations of hidden size (50, 100, 500) and batch size (100, 200).
+
+**Fashion-MNIST.** A two-hidden-layer network (784 → 256 → 128 → 10, ReLU), trained for 20 epochs with Adam at a learning rate of 0.001, doubling the suggested 10 epochs to clear the accuracy target.
+
+**CIFAR-10.** A CNN with two convolution blocks (3 → 16 → 32 filters, 3 × 3 kernels, each followed by ReLU and 2 × 2 max pooling), a 128-unit dense layer and a 10-class output, trained for 20 epochs. The upgraded version used three blocks (32 → 64 → 128 filters) with batch normalization, a 256-unit dense layer and 50% dropout.
+
+## Results
+
+<BarChart
+  title="MNIST test accuracy by hidden units and batch size"
+  data={[
+    { label: '50 units, batch 100', value: 95.64 },
+    { label: '50 units, batch 200', value: 94.641 },
+    { label: '100 units, batch 100', value: 96.04 },
+    { label: '100 units, batch 200', value: 95.72 },
+    { label: '500 units, batch 100', value: 97.68 },
+    { label: '500 units, batch 200', value: 97.51 },
+  ]}
+  format="pct"
+  highlight="500 units, batch 100"
+  caption="Each configuration trained for 4 epochs. The bars start at zero, so the differences look small; the spread is about 3 points."
+/>
+
+<LineChart
+  title="Fashion-MNIST training loss by epoch"
+  xLabel="Epoch"
+  yLabel="Total loss"
+  values={[494.2, 354.3, 319.7, 294.2, 276.4, 260.0, 247.3, 236.4, 224.9, 216.7, 209.8, 200.9, 192.4, 187.6, 178.9, 173.0, 167.2, 164.5, 156.6, 149.2]}
+  caption="Summed cross-entropy loss over all training batches in each epoch. The final model scored 89.4% on the 10,000 test images."
+/>
+
+The two-block CNN reached **68.1%** on the CIFAR-10 test set. The upgraded CNN scored **8.3%**, below the 10% you would get by guessing.
+
+## Key findings
+
+- **Capacity mattered more than batch size on MNIST.** Going from 50 to 500 hidden units added about 2 points of accuracy. Within each size, the smaller batch (100) was slightly better, likely because it makes more weight updates per epoch.
+- **The "upgrade" didn't fail; it never trained.** Reviewing the notebook, the cause is clear. The optimizer was created once, for the first CNN's parameters. The upgraded model was trained with that same optimizer, so its own weights were never updated. Its loss hovered around 2.3 to 2.4 in every logged epoch, which is what random guessing across 10 classes produces (ln 10 ≈ 2.30). The fix is to create a new optimizer for the new model. This is a common bug, and catching it is exactly what loss curves are for.
+
+## Applications
+
+The same building blocks (convolutions, pooling, batch normalization, dropout) are the basis of land-cover classification, building-footprint detection and change detection on satellite imagery, which is where I want to apply them next.
+
+## Limitations
+
+- **No validation split.** Every configuration was compared on the test set, so the best MNIST number is slightly optimistic. A validation set should choose the configuration, with the test set used once at the end.
+- **The upgraded CNN has no valid result yet.** It needs to be retrained with its own optimizer before anyone can say whether batch norm and dropout helped.
+- **Short training.** Four epochs on MNIST and no learning-rate schedule leave accuracy on the table.
+
+## Future work
+
+- Fix and rerun the upgraded CIFAR-10 CNN and compare it fairly with the two-block model.
+- Add validation-based early stopping and plot validation loss alongside training loss.
+- Apply a CNN to Sentinel-2 image patches for land-cover classification.
+
+## Resources
+
+The labs and problem set were INFO 371 coursework; the Fashion-MNIST network was part of a pair submission with Vincent Liu. A cleaned-up version of the code, with the CNN fix, will be posted once the course permits sharing it.
