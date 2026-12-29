@@ -1,0 +1,101 @@
+---
+title: Predicting atherosclerosis from clinical measurements
+summary: An end-to-end classifier on 768 patient records, covering finding medically impossible zero values, median imputation, a stratified split, k-nearest neighbors, and evaluation with precision, recall, F1 and ROC AUC rather than accuracy alone.
+place: Clinical data
+locator: none
+period: November 2025
+categories: ['Machine Learning', 'Data Science & Statistics']
+tools: [Python, pandas, seaborn, scikit-learn, k-nearest neighbors, Model evaluation]
+metric: { value: '0.80', label: 'ROC AUC on the held-out test set' }
+order: 10
+status: published
+context: INFO 371, Advanced Methods in Data Science, University of Washington
+team: Group of three (Hieu Le, Vincent Liu and me); one shared submission
+facts:
+  - { label: Data, value: '768 patient records, 8 clinical features and a binary diagnosis (course dataset; its structure matches the public Pima Indians Diabetes data with the target relabeled)' }
+  - { label: Split, value: '75/25 train–test, stratified by outcome (192 test records)' }
+  - { label: Software, value: 'Python, pandas, seaborn, scikit-learn' }
+metrics:
+  - { value: '0.786', label: 'test accuracy (course cutoff 0.75)' }
+  - { value: '0.796', label: 'ROC AUC (course cutoff 0.79)' }
+  - { value: '0.672', label: 'F1 score' }
+  - { value: '0.627', label: 'recall: share of diagnosed patients found' }
+resumeLine: 'Built a k-nearest-neighbors classifier for atherosclerosis risk on 768 clinical records, recoding impossible zeros as missing and imputing medians, with a stratified split; reached 0.786 accuracy and 0.796 ROC AUC, evaluated with precision, recall and F1.'
+---
+
+import BarChart from '../../components/BarChart.astro';
+
+## Overview
+
+Atherosclerosis, the hardening of the arteries, is strongly tied to diabetes, obesity and high blood pressure. Given eight routine clinical measurements, can a simple model flag who is likely to have been diagnosed? This project is mostly about doing the unglamorous steps correctly: cleaning the data, splitting it properly and judging the model with the right metrics.
+
+## The problem
+
+Medical datasets often record missing measurements as zeros. Left alone, a "blood pressure of 0" pulls averages down and distorts any model that measures distance between patients. The classes are also imbalanced, so a model can look accurate while missing many of the people it is supposed to find.
+
+## Objectives
+
+- Explore the data, find anomalies and decide how to handle missing values.
+- Prepare a stratified train–test split.
+- Train a k-NN classifier and choose k.
+- Evaluate with accuracy, precision, recall, F1 and ROC AUC, against course cutoffs of 75% accuracy and 0.79 AUC.
+
+## Data and preparation
+
+The dataset has 768 patients with eight features: number of pregnancies, plasma glucose, diastolic blood pressure, triceps skin-fold thickness, two-hour serum insulin, BMI, a pedigree function scoring family history, and age. The target is a 0/1 diagnosis.
+
+**Anomalies.** Histograms showed sharp spikes at zero for glucose, blood pressure, skin thickness, insulin and BMI, values that are medically impossible. I treated them as missing.
+
+**Imputation.** These variables are skewed, so I replaced the missing values with each column's **median** rather than its mean, since the mean is pulled by the long tail.
+
+**Correlation.** A correlation heat map showed that **glucose and BMI** are the two features most correlated with the diagnosis.
+
+**Split.** A 75/25 train–test split, **stratified** so both sets keep the same proportion of diagnosed patients (192 test records).
+
+## Methodology
+
+I trained k-nearest neighbors for every k from 1 to 512 and plotted train and test accuracy, then zoomed into k = 1 to 50, where accuracy changed most. Very small k tends to overfit, memorizing individual patients; very large k smooths toward predicting the larger class for everyone. I chose **k = 11**, which gave one of the best test accuracies without signs of overfitting (train 0.771, test 0.786), and evaluated it on five metrics.
+
+## Results
+
+<BarChart
+  title="Test-set performance, k-NN with k = 11"
+  data={[
+    { label: 'Accuracy', value: 0.786 },
+    { label: 'ROC AUC', value: 0.796 },
+    { label: 'Precision', value: 0.724 },
+    { label: 'F1', value: 0.672 },
+    { label: 'Recall', value: 0.627 },
+  ]}
+  format="dec3"
+  caption="192 held-out patients. Both course cutoffs were met: accuracy 0.786 against 0.75, and ROC AUC 0.796 against 0.79."
+/>
+
+## Key findings
+
+- **Accuracy hides the important miss.** At 0.79 accuracy the model looks solid, but recall is 0.63: it finds only about five in eight of the diagnosed patients. For a screening tool, recall matters most.
+- **Glucose and BMI carry the signal,** which is consistent with diabetes and obesity being major risk factors.
+- **Cleaning changed the data, not just the format.** Five of the eight features had impossible zeros; without recoding them, distance-based models like k-NN measure the wrong thing.
+
+## Applications
+
+The same workflow (audit for impossible values, impute with care, stratify, report recall and AUC) applies to any screening model, from clinical risk scores to flagging properties at risk of flood damage, where missing a true case costs more than a false alarm.
+
+## Limitations
+
+Reviewing the notebook, I found three issues I would fix in a rebuilt version:
+
+- **k was chosen on the test set.** Picking the k with the best test accuracy lets the test set influence the model, so the reported scores are slightly optimistic. k should be chosen by cross-validation on the training data.
+- **The scaling never reached the model.** The features were standardized, but the classifier was trained on the unscaled data. For k-NN that matters: insulin (in the hundreds) dominates the distance over the pedigree score (around 0 to 2).
+- **Medians came from the full dataset.** Imputation should be fit on the training data only, then applied to the test data.
+- The dataset is small (768 rows), so all the metrics carry real uncertainty.
+
+## Future work
+
+- Rebuild as a scikit-learn pipeline (imputer, scaler, k-NN) inside cross-validation, choosing k by recall or AUC rather than accuracy.
+- Compare with logistic regression and gradient boosting, and tune the decision threshold for higher recall.
+- Report a confusion matrix and confidence intervals.
+
+## Resources
+
+This was part of a group problem set for INFO 371 with Hieu Le and Vincent Liu. A cleaned-up version of the code will be posted once the course permits sharing it.

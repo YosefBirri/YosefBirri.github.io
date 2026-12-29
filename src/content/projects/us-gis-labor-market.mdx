@@ -1,0 +1,97 @@
+---
+title: Where GIS jobs are, and what they pay
+summary: Using Bureau of Labor Statistics data, I built bivariate maps of employment and median wage by state for cartographers and photogrammetrists and for surveying and mapping technicians, showing where the strongest GIS labor markets are.
+place: United States
+locator: us
+period: May 2025 data, analyzed in June 2026
+categories: ['GIS & Spatial Analysis', 'Data Science & Statistics']
+tools: [Bivariate choropleth, BLS OEWS data, Data integration, Cartographic design]
+metric: { value: '10,680', label: 'GIS jobs in Texas, the most of any state' }
+order: 7
+status: published
+context: University of Washington geography coursework
+facts:
+  - { label: Data, value: 'BLS Occupational Employment and Wage Statistics (OEWS), May 2025, state level' }
+  - { label: Occupations, value: 'Cartographers and Photogrammetrists (17-1021); Surveying and Mapping Technicians (17-3031)' }
+  - { label: Variables, value: 'Total employment and annual median wage by state' }
+  - { label: My role, value: 'Sole analyst: data preparation, bivariate mapping, chart and report' }
+metrics:
+  - { value: '2', label: 'occupations mapped' }
+  - { value: '50 + DC', label: 'states and district covered' }
+  - { value: '10,680', label: 'GIS jobs in Texas' }
+  - { value: '~2×', label: 'Texas vs second-place Florida (5,420)' }
+resumeLine: 'Mapped the US geospatial labor market with bivariate choropleths of state-level employment and median wage (BLS OEWS, May 2025) for two GIS occupations, identifying the Pacific Northwest, Colorado, Minnesota and the Washington, D.C. region as the strongest high-wage, high-employment markets.'
+---
+
+import BarChart from '../../components/BarChart.astro';
+
+## Overview
+
+GIS has grown from a niche technical field into a part of urban planning, environmental science, logistics, public health and defense. Employment in GIS-related roles is projected to grow about 13% from 2022 to 2032. For graduating students, career changers and employers, two questions follow: where are the jobs, and where do they pay well?
+
+## The problem
+
+Job counts and wages tell different stories. A state can have many GIS jobs that pay modestly, or a few that pay very well. Mapping either variable alone hides the other, so this needed a map that shows both at once.
+
+## Objectives
+
+- Map employment and median wage by state for two core GIS occupations.
+- Identify states where both are high, where only one is, and where both are low.
+- Rank the states with the most GIS employment.
+
+## Data and preparation
+
+I used the Bureau of Labor Statistics' **Occupational Employment and Wage Statistics (May 2025)** at the state level for two occupations: Cartographers and Photogrammetrists, and Surveying and Mapping Technicians. For each state I took total employment and the annual median wage and joined them to state boundaries. Some states have no published figures for an occupation, because BLS suppresses estimates when the workforce is too small to report reliably.
+
+## Methodology
+
+**Bivariate choropleth.** Instead of two separate maps, I classified each state on both variables at once and assigned a color from a two-dimensional scheme. One axis is employment, the other median wage, and the corner colors show high–high, high–low, low–high and low–low. A single map then answers both questions together. I made one bivariate map per occupation.
+
+**Ranking.** To show scale, I summed GIS employment by state and charted the top ten.
+
+## Results
+
+<BarChart
+  title="Top ten states by GIS employment"
+  data={[
+    { label: 'Texas', value: 10680 },
+    { label: 'Florida', value: 5420 },
+    { label: 'North Carolina', value: 5000 },
+    { label: 'California', value: 4870 },
+    { label: 'Colorado', value: 3650 },
+    { label: 'Virginia', value: 3430 },
+    { label: 'New York', value: 2770 },
+    { label: 'Georgia', value: 2380 },
+    { label: 'Washington', value: 1940 },
+    { label: 'Oregon', value: 1920 },
+  ]}
+  caption="Total GIS employment by state, from the project's own chart of BLS OEWS data (May 2025)."
+/>
+
+## Key findings
+
+- **The strongest markets for cartographers and photogrammetrists,** where both wages and employment are high, are the Pacific Northwest plus Colorado, Minnesota, New York, Maryland and Virginia. On the West Coast, agencies such as NOAA, NASA and the US Geological Survey drive steady demand. Virginia and Maryland benefit from proximity to Washington, D.C., where defense contractors and agencies like the National Geospatial-Intelligence Agency sustain the market.
+- **Surveying and mapping technicians follow a different pattern.** Alaska stands out as high-wage but low-employment, driven by surveying and remote sensing work across the state. Illinois, Alabama, Ohio and Georgia have strong employment at lower median wages.
+- **Some states have little GIS industry.** Wyoming and North Dakota fall in the low-wage, low-employment class for both occupations.
+- **Texas dominates on volume,** with 10,680 GIS jobs, almost twice second-place Florida.
+
+## Applications
+
+A graduating student can use these maps to decide where to apply: relocating to Virginia, Washington or Colorado puts a GIS graduate in a stronger position than staying in a state with little geospatial industry. Employers and federal agencies can see where the talent pool is concentrated and focus recruiting there. That matters because, as Esri notes, the number of geography majors has declined for more than ten straight years while demand for geospatial skills keeps rising.
+
+## Limitations
+
+- **Two occupations are not the whole field.** Many GIS analysts and developers are classified under other occupation codes, so these counts understate GIS employment.
+- **Wages are not adjusted for cost of living.** A median wage in California and one in Alabama buy very different things.
+- **Suppressed estimates.** States with small workforces have no published data, so they show as no data rather than as low.
+- **One year.** The maps show May 2025 only.
+
+## Future work
+
+- Adjust wages by regional price parities to compare real purchasing power.
+- Add metropolitan-area data to see which cities, not just states, lead.
+- Build an interactive version with a year slider using the 2021 to 2025 data.
+
+## Resources
+
+Data: [BLS Occupational Employment and Wage Statistics](https://www.bls.gov/oes/). Other sources cited in the report: Esri Young Professionals Network (2025), Research.com (2026) and the University of Mary Washington's guide to careers in geospatial analysis.

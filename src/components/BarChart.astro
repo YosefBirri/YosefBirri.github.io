@@ -1,0 +1,67 @@
+---
+// Horizontal bar chart for one series of values taken from a project's own outputs.
+// Values are labeled directly; hovering a bar shows its exact value.
+interface Props {
+  title: string;
+  data: { label: string; value: number }[];
+  format?: 'int' | 'pct' | 'dec2' | 'dec3';
+  unit?: string;
+  caption: string;
+  // optional label to emphasize (e.g. the model that was chosen)
+  highlight?: string;
+  // for error metrics, lower is better: say so in the caption, and the axis still starts at zero
+}
+const { title, data, format = 'int', unit = '', caption, highlight } = Astro.props;
+const fmt = (v: number) =>
+  format === 'pct' ? `${v.toFixed(1)}%` : format === 'dec2' ? v.toFixed(2) : format === 'dec3' ? v.toFixed(3) : v.toLocaleString('en-US');
+const max = Math.max(...data.map((d) => d.value));
+const rowH = 30;
+const labelW = 168;
+const W = 640;
+const plotW = W - labelW - 70;
+const H = data.length * rowH + 8;
+const id = `bar-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<figure class="chart">
+  <p class="chart-title" id={id}>{title}</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={id}>
+    {data.map((d, i) => {
+      const y = i * rowH + 6;
+      const w = Math.max(2, (d.value / max) * plotW);
+      const strong = highlight === d.label;
+      return (
+        <g class={strong ? 'row strong' : 'row'}>
+          <title>{`${d.label}: ${fmt(d.value)}${unit}`}</title>
+          <rect x="0" y={y - 3} width={W} height={rowH} fill="transparent" />
+          <text x={labelW - 12} y={y + 15} text-anchor="end" class="lab">{d.label}</text>
+          <rect x={labelW} y={y + 3} width={w} height={rowH - 12} rx="4" class="bar" />
+          <text x={labelW + w + 8} y={y + 15} class="val num">{fmt(d.value)}{unit}</text>
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption>{caption}</figcaption>
+  <details>
+    <summary>Show as a table</summary>
+    <table>
+      <tbody>{data.map((d) => <tr><th scope="row">{d.label}</th><td class="num">{fmt(d.value)}{unit}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .chart { margin: 2rem 0; }
+  .chart-title { font-weight: 620; margin-bottom: 0.4rem; font-variation-settings: 'wdth' 108; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .lab { font: 500 14px var(--font); fill: var(--ink); }
+  .val { font: 500 13px var(--font); fill: var(--ink-2); }
+  .bar { fill: #7ea3c6; }
+  .row.strong .bar { fill: var(--water); }
+  .row.strong .lab, .row.strong .val { font-weight: 680; fill: var(--ink); }
+  .row:hover .bar { fill: var(--water); }
+  figcaption { font-size: var(--s-1); color: var(--ink-2); margin-top: 0.4rem; max-width: var(--measure); }
+  details { margin-top: 0.4rem; font-size: var(--s-1); }
+  summary { cursor: pointer; color: var(--water); }
+  table { border-collapse: collapse; margin-top: 0.5rem; }
+  th, td { text-align: left; padding: 0.25rem 1.2rem 0.25rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+</style>

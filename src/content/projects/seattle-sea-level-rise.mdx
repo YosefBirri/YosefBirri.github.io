@@ -1,0 +1,105 @@
+---
+title: Seattle homes in the path of sea-level rise
+summary: By overlaying USGS elevation data with the City of Seattle's zoning, I found 151 residential zones at or below 0.7 meters, the low end of projected sea-level rise by 2100, and showed which neighborhoods and housing types they hold.
+place: Seattle, Washington
+coords: [-122.36, 47.56]
+locator: world
+period: May 2026
+categories: ['GIS & Spatial Analysis']
+tools: [ArcGIS Pro, USGS elevation data, Overlay analysis, Projections]
+metric: { value: '151', label: 'residential zones at or below 0.7 m' }
+featured: true
+order: 6
+status: published
+context: University of Washington GIS coursework
+facts:
+  - { label: Study area, value: 'City of Seattle shoreline: Duwamish River, West Seattle and Alki, Magnolia' }
+  - { label: Data, value: 'USGS elevation data (EarthExplorer), City of Seattle residential zoning; sea-level projections from Seattle Public Utilities' }
+  - { label: Coordinate system, value: 'NAD83 State Plane Washington' }
+  - { label: Software, value: 'ArcGIS Pro' }
+  - { label: My role, value: 'Sole analyst: elevation processing, overlay, cartography and report' }
+metrics:
+  - { value: '151', label: 'residential zones at or below 0.7 m' }
+  - { value: '0.24 km²', label: 'total exposed area (about 59 acres)' }
+  - { value: '81.5%', label: 'of the exposed zones are single-family' }
+  - { value: '0.7 m', label: 'threshold, the low end of the 2100 projection' }
+resumeLine: 'Modeled residential exposure to projected sea-level rise in Seattle by overlaying USGS elevation data with city zoning in ArcGIS Pro, identifying 151 residential zones (0.24 km²) at or below 0.7 m, 81.5% of them single-family, concentrated along the Duwamish River, Alki and Magnolia.'
+---
+
+import BarChart from '../../components/BarChart.astro';
+
+## Overview
+
+Seattle is built around water: Puget Sound to the west, Lake Washington to the east, and the Duwamish River running through the south end. Seattle Public Utilities projects 2.4 to 5.2 feet of sea-level rise by 2100. That sounds small, but for families in low-lying neighborhoods even a little extra water can mean flooded streets, damaged homes and, eventually, displacement from places they have lived in for generations.
+
+I mapped which of the city's residential zones sit low enough to be affected, and what kind of housing is in them.
+
+## The problem
+
+Planners need to know where to invest in flood protection and adaptation before the water arrives. That calls for a simple, defensible first answer: which residential land is low enough to be at risk under a realistic scenario?
+
+## Objectives
+
+- Identify all land at or below a projected 2100 sea-level threshold.
+- Overlay that land with residential zoning to count the affected zones and their area.
+- Break the exposed zones down by land use.
+- Name the neighborhoods most at risk.
+
+## Data and preparation
+
+- **Elevation:** a digital elevation model from the USGS EarthExplorer.
+- **Zoning:** the City of Seattle's residential zones dataset.
+- **Scenario:** Seattle Public Utilities' projection range of 2.4 to 5.2 feet by 2100.
+
+I projected the data to NAD83 State Plane Washington, a local projection that keeps area measurements accurate, which matters because the main result is an area. I derived the elevation surface and a shaded relief from the DEM for the map.
+
+## Methodology
+
+1. **Threshold.** I chose **0.7 meters (about 2.3 feet)**, the low end of the projected range, to get a conservative estimate.
+2. **Low-lying land.** I selected all cells in the elevation model at or below 0.7 m.
+3. **Overlay.** I intersected that area with the residential zones, which gave the zones and the area within them that would be affected.
+4. **Summary.** I tallied the exposed zones by land-use category and measured their total area.
+
+## Results
+
+The analysis found **151 residential zones**, covering **0.24 square kilometers** (about 59 acres, roughly the size of a medium to large university campus), at or below 0.7 m.
+
+<BarChart
+  title="Land use of the exposed residential zones"
+  data={[
+    { label: 'Single-family', value: 81.5 },
+    { label: 'Multifamily', value: 8.6 },
+    { label: 'Vacant', value: 7.3 },
+    { label: 'Unknown', value: 1.3 },
+    { label: 'Commercial or mixed-use', value: 0.7 },
+    { label: 'Industrial', value: 0.7 },
+  ]}
+  format="pct"
+  caption="Share of the 151 exposed zones by land use, from the analysis's own land-use breakdown."
+/>
+
+## Key findings
+
+- **Most exposed housing is single-family.** Single-family residences make up 81.5% of the exposed zones. Multifamily housing (8.6%) puts apartment dwellers and renters at risk too.
+- **The risk is concentrated in three areas:** neighborhoods along the Duwamish River, West Seattle near Alki Beach, and Magnolia.
+- **It falls hardest where people are already burdened.** The Duwamish neighborhoods are home to working-class and immigrant communities that already face socioeconomic burdens, identified in an earlier equity analysis of the same area. Sea-level rise adds one more layer of vulnerability to neighborhoods that have long been underserved.
+
+## Applications
+
+City planners can use the map to prioritize where to invest in infrastructure and flood protection, and where to start long-term adaptation conversations with residents. Residents and prospective buyers can use it to judge which areas may be safer over the long term. This is the same flood-exposure question I later worked on at Seattle Public Utilities, whose King Tide alert dashboard covers the same South Park neighborhood.
+
+## Limitations
+
+- **It probably underestimates the risk.** 0.7 m is the low end of the projections. The mid-range estimate of about 3 feet would flood more land, and storm surge and heavy rainfall would add more.
+- **A "bathtub" model.** Selecting land below a threshold does not check whether the low ground is actually connected to open water, and it ignores seawalls and drainage.
+- **Elevation precision.** The result depends on the DEM's resolution and vertical accuracy, which matter a great deal at sub-meter thresholds.
+
+## Future work
+
+- Run several scenarios (0.7 m, the mid-range 3 ft and the high 5.2 ft) and map how exposure grows.
+- Use a higher-resolution lidar DEM and test hydrological connectivity.
+- Join census data to estimate how many people and households live in the exposed zones.
+
+## Resources
+
+The ArcGIS Pro project and report are available on request.

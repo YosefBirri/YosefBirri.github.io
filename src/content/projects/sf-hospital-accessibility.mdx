@@ -1,0 +1,108 @@
+---
+title: Drive-time access to hospitals in San Francisco
+summary: A road-network analysis of how quickly patients can reach a hospital in San Francisco and Oakland. It compares an origin–destination cost matrix (who lacks access) with drive-time service areas (where the gaps are) at 5, 10 and 15 minutes.
+place: San Francisco, California
+coords: [-122.42, 37.77]
+locator: world
+period: February 2026
+categories: ['GIS & Spatial Analysis']
+tools: [ArcGIS Pro, ArcGIS Network Analyst, OD cost matrix, Service area analysis]
+metric: { value: '5, 10, 15 min', label: 'drive-time thresholds compared' }
+order: 8
+status: published
+context: GEOG 461, University of Washington
+thumbnail: { src: '/img/projects/sf-hospital-accessibility/service-areas.webp', alt: 'Hospital service areas in San Francisco and Oakland, shaded by drive time' }
+facts:
+  - { label: Study area, value: 'San Francisco and Oakland, California' }
+  - { label: Data, value: 'Road network, patient and hospital locations from Esri’s ArcGIS Network Analyst tutorial dataset' }
+  - { label: Software, value: 'ArcGIS Pro, Network Analyst extension' }
+  - { label: My role, value: 'Sole analyst: network analysis, maps and report' }
+metrics:
+  - { value: '2', label: 'network methods compared' }
+  - { value: '3', label: 'drive-time bands (5, 10 and 15 minutes)' }
+  - { value: '~2,000 acres', label: 'around San Bruno Mountain with low coverage' }
+resumeLine: 'Measured spatial accessibility to hospitals in San Francisco with ArcGIS Network Analyst, comparing an origin–destination cost matrix at 5- and 10-minute thresholds with 5/10/15-minute service areas, and identified under-served areas at the city’s edges.'
+---
+
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+How far is a hospital, really? A straight-line distance says little about a trip that has to follow streets, bridges and one-way roads. I used network analysis in ArcGIS to measure driving time from patients to hospitals across San Francisco and Oakland, and to map which parts of the area are well served and which are not.
+
+## The problem
+
+Health-care access is unequal, and travel time is one of the main reasons. Planners deciding where a new facility is needed, and public-health officials looking for underserved residents, need measurements based on the real road network, not distance as the crow flies.
+
+## Objectives
+
+- Calculate the shortest driving time from each patient to a nearby hospital.
+- Find which patients fall outside 5- and 10-minute thresholds.
+- Map the areas each hospital can reach within 5, 10 and 15 minutes.
+- Compare what the two methods tell you, and when to use each.
+
+## Data and preparation
+
+The road network, patient locations and hospital locations come from **Esri's ArcGIS Network Analyst tutorial dataset**, so this is a methods demonstration rather than an assessment of real patients. The network dataset includes street connectivity, travel speeds and route restrictions.
+
+## Methodology
+
+**Origin–destination (OD) cost matrix.** For each patient, Network Analyst calculated the shortest driving time along the road network to nearby hospitals. I ran it with a **10-minute** cutoff and again with a **5-minute** cutoff and mapped which patients fell outside each.
+
+**Service areas.** For each hospital, I generated drive-time polygons for **5, 10 and 15 minutes**. Overlapping polygons show where coverage is dense and where it thins out.
+
+The two methods look at access from opposite ends. The OD matrix starts from people and asks who lacks access; service areas start from facilities and ask where the gaps are.
+
+## Results
+
+<Figure
+  src="/img/projects/sf-hospital-accessibility/od-5-min.webp"
+  alt="OD cost matrix lines from patients to hospitals with a 5-minute cutoff"
+  caption="OD cost matrix with a 5-minute drive-time cutoff. More patients fall outside the threshold."
+  width={893}
+  height={438}
+/>
+
+<Figure
+  src="/img/projects/sf-hospital-accessibility/od-10-min.webp"
+  alt="OD cost matrix lines from patients to hospitals with a 10-minute cutoff"
+  caption="OD cost matrix with a 10-minute cutoff. Most patients reach a hospital within 10 minutes, but not all."
+  width={1389}
+  height={802}
+/>
+
+<Figure
+  src="/img/projects/sf-hospital-accessibility/service-areas.webp"
+  alt="Hospital service areas in San Francisco and Oakland, shaded by 5, 10 and 15 minute drive times"
+  caption="Hospital service areas at 5, 10 and 15 minutes across San Francisco and Oakland."
+  width={893}
+  height={438}
+/>
+
+## Key findings
+
+- **Access depends on the standard you choose.** At 10 minutes most patients could reach a hospital; at 5 minutes many more were classified as underserved. Any accessibility finding is only as meaningful as its threshold.
+- **Coverage is uneven.** North and south San Francisco have high coverage. The central area, including the roughly 2,000 acres around San Bruno Mountain, and the city's outskirts have less.
+- **Oakland shows the same edge effect.** Central Oakland is well covered, while outer neighborhoods such as Piedmont Pines and Montclair are only moderately served.
+- **The two methods answer different questions.** The OD matrix identifies individuals who lack access, which is useful for targeting outreach. Service areas show geographic gaps, which is useful for deciding where a new facility would help most.
+
+## Applications
+
+Hospital systems and county health departments can use this approach to evaluate proposed facility sites, emergency planners can check response-time coverage, and equity analysts can combine drive times with demographic data to see who bears the longest trips.
+
+## Limitations
+
+- **Free-flow traffic.** Travel times assume normal driving conditions, with no rush hour, accidents or congestion.
+- **Car-only.** The model assumes everyone drives. That overstates access for people who depend on transit, often low-income and elderly residents, who are the most vulnerable.
+- **Hospitals are treated as equal.** The model ignores capacity, available beds and specialties; a nearby hospital may not offer the care a patient needs.
+- **Tutorial data.** The patients and hospitals come from a teaching dataset, not real records.
+
+## Future work
+
+- Add census data to test whether vulnerable populations face longer trips.
+- Use time-of-day traffic and transit networks.
+- Weight hospitals by capacity and specialty, and report the share of the population within each threshold.
+
+## Resources
+
+Data: [Esri ArcGIS Network Analyst tutorial dataset](https://www.arcgis.com/home/item.html?id=c18b87f786c4462fab34ade571f7a025).

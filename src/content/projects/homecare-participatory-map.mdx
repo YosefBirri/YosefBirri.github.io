@@ -1,0 +1,112 @@
+---
+title: Homecare housing and jobs map
+summary: A full-stack participatory web map where people post homecare housing listings and job openings by clicking the map (or, for housing, typing an address) and browse them as separate layers. Built with a Node.js and Express API, a hosted PostgreSQL database and MapLibre GL JS.
+place: United States (web application)
+locator: none
+period: February 2026
+categories: ['Web GIS & App Development']
+tools: [Node.js, Express, PostgreSQL, MapLibre GL JS, MapTiler geocoding, REST API, JavaScript, Heroku]
+metric: { value: '4', label: 'REST endpoints for housing and job posts' }
+featured: true
+order: 4
+status: published
+context: University of Washington web GIS coursework, built on Bo Zhao’s participatory-mapping template
+repo: https://github.com/YosefBirri/Homecare-map
+thumbnail: { src: '/img/projects/homecare-participatory-map/housing-layer.webp', alt: 'Homecare housing layer: purple markers across the United States with a side panel of controls' }
+facts:
+  - { label: Stack, value: 'Node.js and Express API, PostgreSQL on Heroku, MapLibre GL JS front end, MapTiler basemap and geocoding' }
+  - { label: Starting point, value: 'Fork of Bo Zhao’s participatory-mapping course template (Express server and deployment setup)' }
+  - { label: Status, value: 'Deployed to Heroku in February 2026; currently offline' }
+metrics:
+  - { value: '2', label: 'map layers: housing and jobs' }
+  - { value: '4', label: 'API routes (get and add, for each layer)' }
+  - { value: '2', label: 'ways to place a housing post: map click or geocoded address' }
+  - { value: '2', label: 'database tables, one per listing type' }
+resumeLine: 'Built and deployed a full-stack participatory web map (Node.js, Express, PostgreSQL, MapLibre GL JS) where users post and browse homecare housing and job listings by map click or geocoded address, backed by a four-endpoint REST API with parameterized SQL.'
+---
+
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+People working in homecare often need two things at once: affordable housing and nearby work. Those listings are usually scattered across separate sites with no map. This app puts both on one interactive map. Anyone can add a housing listing (title, description, price) or a job (title, description, expected pay, hours) and see what others have posted near them.
+
+## The problem
+
+Participatory mapping only works if contributing is easy and the data persists. That means a front end where placing a point takes one click, a back end that validates and stores submissions, and a database that serves them back to every visitor. It is a small but complete version of the architecture behind most web GIS applications.
+
+## Objectives
+
+- Let users add housing and job posts by clicking a location, and housing posts by typing an address.
+- Store posts in a relational database and serve them through a REST API.
+- Show housing and jobs as separate, switchable map layers with details on click.
+- Deploy the app publicly.
+
+## Data and architecture
+
+All data is user-contributed. The database has two tables:
+
+| Table | Fields |
+|---|---|
+| `tblHousing` | contributor, title, description, lat, lng, price, created_at |
+| `tblJobs` | contributor, title, description, lat, lng, expected_pay, hours, created_at |
+
+The API has four routes:
+
+| Method | Route | What it does |
+|---|---|---|
+| GET | `/api/get-housings` | Returns all housing posts, newest first |
+| POST | `/api/add-housing` | Adds a housing post |
+| GET | `/api/get-jobs` | Returns all job posts, newest first |
+| POST | `/api/add-job` | Adds a job post; rejects a post with no title |
+
+## Methodology
+
+**Back end.** Express routes call controller functions that query PostgreSQL through a `pg` connection pool. Every insert uses **parameterized SQL** (`$1, $2, …`), so user input is never concatenated into a query, which protects against SQL injection. Inserts return the new row (`RETURNING *`) so the map can show the post immediately. Contributors who leave their name blank are stored as "Anonymous", and job posts without a title are rejected with a 400 error.
+
+**Front end.** The map uses MapLibre GL JS with a MapTiler basemap, centered on the contiguous United States. A toggle switches between the housing and jobs layers. To add a post, the user clicks the map, which captures the coordinates. Housing posts can also be placed by typing an address, which is sent to the **MapTiler geocoding API** and converted to coordinates before submission.
+
+**Deployment.** The app ran on Heroku with a Heroku Postgres database, configured through a Procfile. Getting it live meant working through connection strings, SSL settings and the limits of hosted services.
+
+## Results
+
+<Figure
+  src="/img/projects/homecare-participatory-map/housing-layer.webp"
+  alt="Housing layer: purple markers concentrated in the western United States, with a side panel to switch layers and add a listing by address"
+  caption="Housing layer, with posts submitted through the app."
+  width={1600}
+  height={919}
+/>
+
+<Figure
+  src="/img/projects/homecare-participatory-map/jobs-layer.webp"
+  alt="Jobs layer: teal markers in the western and central United States"
+  caption="Jobs layer. Each marker opens the job's title, description, expected pay, hours and contributor."
+  width={1600}
+  height={921}
+/>
+
+## What I built versus the template
+
+The project started as a fork of Bo Zhao's participatory-mapping template, which provided the basic Express server, the database connection pattern and the Heroku deployment setup. My additions were the two-table data model for housing and jobs, the four API routes and their validation, the layer toggle, address entry with geocoding, and the deployment of this specific app.
+
+## Applications
+
+The same pattern (a map front end, a small REST API and a spatial database) underlies community reporting tools, service directories, and field-data collection apps for agencies that need the public to submit locations.
+
+## Limitations
+
+- **No accounts or moderation.** Anyone can post, and posts cannot be edited or deleted.
+- **No spatial queries.** Coordinates are stored as plain latitude and longitude numbers rather than PostGIS geometry, so the database cannot answer "listings within 5 miles of me" efficiently.
+- **Offline.** Heroku no longer has a free tier, and the app is not currently deployed.
+
+## Future work
+
+- Move configuration into environment variables and add a `.gitignore` and setup instructions.
+- Add a PostGIS `geography(Point)` column with a "near me" search using `ST_DWithin`.
+- Add user accounts, editing and deletion, and filters by price or pay.
+- Redeploy on a free hosting tier with a managed Postgres database.
+
+## Resources
+
+Source code: [github.com/YosefBirri/Homecare-map](https://github.com/YosefBirri/Homecare-map).

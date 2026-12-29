@@ -1,0 +1,98 @@
+---
+title: Nighttime light change across the Horn of Africa
+summary: Using VIIRS nighttime satellite imagery in Google Earth Engine, I compared how brightness changed in Addis Ababa and major cities across neighboring countries between 2018 and 2024, then weighed what that signal can and cannot say about urban growth on the ground.
+place: Addis Ababa and the Horn of Africa
+coords: [38.74, 9.03]
+locator: world
+period: 2018 to 2024 imagery, analyzed in June 2026
+categories: ['Geospatial Data Science', 'GIS & Spatial Analysis']
+tools: [Google Earth Engine, JavaScript, VIIRS Day/Night Band, Raster change detection, Time series]
+metric: { value: '~464 m', label: 'VIIRS pixels, averaged into annual composites' }
+featured: true
+order: 1
+status: published
+context: University of Washington, remote sensing coursework
+thumbnail: { src: '/img/projects/horn-of-africa-nighttime-lights/ntl-change-map.webp', alt: 'Map of change in nighttime radiance across the Horn of Africa, with red hot spots at major cities' }
+facts:
+  - { label: Study area, value: 'Ethiopia and neighboring countries, focused on about ten major cities' }
+  - { label: Data, value: 'VIIRS Day/Night Band monthly composites, version 1 (NOAA), in Google Earth Engine' }
+  - { label: Software, value: 'Google Earth Engine (JavaScript API)' }
+  - { label: My role, value: 'Sole analyst: processing, visualization and report' }
+metrics:
+  - { value: '~464 m', label: 'spatial resolution of the VIIRS composites' }
+  - { value: '2', label: 'annual mean composites differenced (2018 and 2024)' }
+  - { value: '7', label: 'years in the per-city radiance time series' }
+  - { value: '−2 to 8', label: 'range of radiance change shown, nW/cm²/sr' }
+resumeLine: 'Built annual mean composites from monthly VIIRS Day/Night Band imagery in Google Earth Engine and differenced 2024 against 2018 to map change in nighttime radiance across the Horn of Africa; extracted per-city radiance time series to CSV and documented the limits of 464 m light data for measuring urban growth.'
+---
+
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+Addis Ababa is one of the fastest-growing cities in Africa. In the past few years the government's Corridor Development Project has widened major roads and added new commercial and residential buildings, and the Grand Ethiopian Renaissance Dam has added more than 5,000 MW of generating capacity to the national grid.
+
+I wanted to see whether that change is visible from space, and how Addis compares with major cities in neighboring countries. Nighttime light is a common proxy for urban activity and electrification, so I used satellite measurements of light at night to compare cities across the region between 2018 and 2024.
+
+## The problem
+
+Reliable, comparable data on urban growth is hard to get in the Horn of Africa. Census and land-use data are infrequent and inconsistent across borders, and in Ethiopia independent ground research on sensitive subjects such as displacement from development projects carries legal risk. Satellite data gives a consistent view across every country at once. The open question is how much a single brightness signal can really tell you.
+
+## Objectives
+
+- Measure the change in nighttime radiance between 2018 and 2024 across the region.
+- Compare Addis Ababa's change with major cities in Kenya, Uganda, Rwanda, Sudan, South Sudan, Somalia, Eritrea and Djibouti.
+- Build a year-by-year radiance series for each city to show the path between the two endpoints.
+- State clearly what the light data cannot show about who benefited from growth and who was displaced by it.
+
+## Data and preparation
+
+I used the **VIIRS Day/Night Band monthly composites (version 1)**, accessed in Google Earth Engine. VIIRS measures radiance at night in nanowatts per square centimeter per steradian, at a resolution of about 464 meters. That is fine enough to see the footprint of a city, but too coarse to tell neighborhoods apart.
+
+The monthly images vary with cloud cover, moonlight and seasonal effects, so I averaged them into **annual mean composites** rather than comparing single months. I then extracted the annual mean radiance for each year from 2018 to 2024 for each of the cities in the study.
+
+## Methodology
+
+1. **Annual composites.** I filtered the VIIRS collection to each year and reduced the monthly images to a per-pixel mean, which gives one stable image per year.
+2. **Change detection.** I subtracted the 2018 composite from the 2024 composite pixel by pixel. Positive values mean an area got brighter and negative values mean it got darker.
+3. **City time series.** For each city I sampled the annual composites to build a radiance time series and exported it to CSV for comparison outside Earth Engine.
+4. **Visualization.** Absolute brightness and change answer different questions, so I gave them different color treatments: a sequential ramp for radiance itself and a diverging ramp, centered on no change, for the difference.
+
+## Results
+
+<Figure
+  src="/img/projects/horn-of-africa-nighttime-lights/ntl-change-map.webp"
+  alt="Change in nighttime radiance across the Horn of Africa. Most of the region is near zero change; red clusters appear at Addis Ababa, Nairobi, Kampala and other cities; blue patches of decline appear around Khartoum."
+  caption="Change in VIIRS nighttime radiance across the Horn of Africa, from Google Earth Engine. Red is brighter, blue is darker, and the grey-blue background is near zero change. The legend in this export reads 2015–2024, while the analysis text describes 2018–2024; the period is being confirmed."
+  width={1600}
+  height={1002}
+/>
+
+## Key findings
+
+- **Addis Ababa brightened clearly** between 2018 and 2024 and overtook several of its neighbors. That matches what is visible on the ground: the Corridor Development Project rebuilt major roads with new street lighting, and a 2025 study by Mulatu reports that the corridors reduced congestion and improved pedestrian and cycling access.
+- **Growth was regional.** Nairobi, Kampala, Kigali and Bujumbura also brightened over the same period, which points to broad urban growth across East Africa's major cities.
+- **Conflict shows up as darkness.** Khartoum's radiance fell, consistent with the war in Sudan. Mogadishu and Juba changed little, which fits persistent conflict and limited infrastructure investment in Somalia and South Sudan.
+- **Some places barely moved.** Hargeisa, in Somaliland, showed modest growth; Eritrea and Djibouti showed little to no change.
+
+## Applications
+
+Urban planners, development organizations and policymakers can use this kind of analysis to see where cities are growing, stalling or declining, especially where ground data is scarce or hard to collect. For Addis Ababa specifically, it can help track whether expansion keeps pace with the city's ambitions and where new infrastructure is actually reaching.
+
+## Limitations
+
+- **Resolution.** At about 464 m per pixel, VIIRS cannot separate neighborhoods, so it shows a city getting brighter but not which parts.
+- **Brightness is not attribution.** More light could come from new roads, businesses, streetlights or homes. The data cannot say which, or link the change to a specific project or policy.
+- **It hides social cost.** The Corridor Development Project displaced many residents and businesses. A 2026 study by Wudineh and Megento of 150 displaced businesses along the Piazza, 4 Kilo and Megenagna corridors found heavy financial losses and high relocation costs. None of that appears in a brightness map, which can make the growth look simpler and more positive than it is.
+- **Ground research is constrained.** Independent fieldwork on displacement and government development projects carries legal risk in Ethiopia. That makes satellite analysis practical, but it also means its blind spots are hard to fill.
+- **Period to confirm.** The exported map's legend and the written analysis give different start years (2015 and 2018).
+
+## Future work
+
+- Build an interactive web map that lets users switch between years, zoom into neighborhoods and compare brightness trends across cities.
+- Publish the per-city time series as a chart on this page.
+- Combine nighttime light with higher-resolution imagery (Sentinel-2 or Landsat) to tell new construction apart from new lighting on existing streets.
+
+## Resources
+
+The Google Earth Engine script and the exported city time series will be published in a public repository. Sources cited: Mulatu (2025), *Urban, Planning and Transport Research*; Wudineh and Megento (2026), *Urban Studies*; Webuild Group (2024) on the Grand Ethiopian Renaissance Dam.

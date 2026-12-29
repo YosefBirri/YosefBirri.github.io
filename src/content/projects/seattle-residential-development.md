@@ -63,10 +63,6 @@ I projected everything to NAD83 StatePlane Washington North (FIPS 4601, meters).
 
 **Tract-level choropleths.** Points and density surfaces show where activity is, not how intense it is relative to land. I aggregated net housing units to census tracts and normalized them by tract area. I then compared land value with lot size to see how development intensity relates to land cost.
 
-## Results
-
-The kernel density, hot spot and choropleth maps from the ArcGIS Pro project go here. Map exports are being added.
-
 ## Key findings
 
 - **Development is concentrated, not citywide.** The strongest clusters are Downtown and South Lake Union, with secondary clusters in Ballard, Rainier and Delridge.

@@ -1,0 +1,102 @@
+---
+title: Addis Ababa riverfront web map
+summary: A web map of Addis Ababa built from four custom raster tile sets (basemap, thematic, combined and a 300-meter riverfront buffer analysis) to show the roads, buildings and parks along the city's rivers for riverfront planning.
+place: Addis Ababa, Ethiopia
+coords: [38.76, 9.02]
+locator: world
+period: February 2026
+categories: ['Web GIS & App Development', 'GIS & Spatial Analysis']
+tools: [Mapbox GL JS, XYZ raster tiles, Buffer analysis, Cartographic design, JavaScript]
+metric: { value: '300 m', label: 'riverfront buffer analysis' }
+order: 11
+status: published
+context: University of Washington web GIS coursework
+repo: https://github.com/YosefBirri/Addis-riverfront-project
+thumbnail: { src: '/img/projects/addis-riverfront-tiles/riverfront-analysis.webp', alt: 'Riverfront analysis layer: green and brown features along the rivers of Addis Ababa' }
+facts:
+  - { label: Study area, value: 'City of Addis Ababa, Ethiopia' }
+  - { label: Layers, value: 'Basemap, thematic (parks, rivers, buildings, roads), combined, riverfront analysis' }
+  - { label: Delivery, value: 'Self-hosted XYZ raster tiles displayed with Mapbox GL JS' }
+  - { label: My role, value: 'Sole developer: cartography, tile generation and web map' }
+metrics:
+  - { value: '4', label: 'custom tile sets' }
+  - { value: '300 m', label: 'buffer around the city’s rivers' }
+  - { value: '3–14', label: 'zoom levels published for the basemap' }
+resumeLine: 'Designed and published a four-layer web map of Addis Ababa from self-hosted XYZ raster tiles, including a 300 m river buffer analysis of riverside roads, buildings and parks to support riverfront planning.'
+---
+
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+Addis Ababa's rivers run through some of its densest neighborhoods, and the riverfront has become a focus of the city's redevelopment. This project packages the city's geography into a set of web map layers, ending with an analysis of everything within 300 meters of a river, so planners and developers can see what riverside land actually contains.
+
+## The problem
+
+Open geographic data for Addis Ababa is limited, and what exists is rarely available as a fast, shareable web map. Raster tiles solve the delivery problem: the cartography is rendered once, cut into small images at each zoom level, and served as plain files that load quickly in any browser.
+
+## Objectives
+
+- Produce a basemap for geographic context (roads, boundaries, water bodies, place names).
+- Produce a thematic layer of parks, rivers, buildings and the road network.
+- Combine the two into a single city layer.
+- Highlight the roads, buildings and parks within 300 meters of the city's rivers.
+- Publish all four as tile sets in an interactive web map.
+
+## Data and methodology
+
+1. **Cartography.** I styled four map compositions: a reference basemap; a thematic layer showing parks, rivers, buildings and roads inside the city boundary without basemap clutter; a combined view; and the riverfront analysis.
+2. **Buffer analysis.** I buffered the city's rivers by 300 meters and kept the roads, buildings and parks inside the buffer.
+3. **Tiling.** I rendered each composition into an XYZ tile pyramid and hosted the tiles in the repository.
+4. **Web map.** A Mapbox GL JS page, centered on Addis Ababa, loads each tile set as a raster layer with a city-boundary GeoJSON overlay and a layer switcher.
+
+## Results
+
+<Figure
+  src="/img/projects/addis-riverfront-tiles/riverfront-analysis.webp"
+  alt="Riverfront analysis layer: roads, buildings and parks within 300 meters of rivers across Addis Ababa"
+  caption="Riverfront analysis: roads, buildings and parks within 300 m of Addis Ababa's rivers."
+  width={1600}
+  height={924}
+/>
+
+<Figure
+  src="/img/projects/addis-riverfront-tiles/thematic.webp"
+  alt="Thematic layer: parks, rivers, buildings and roads inside the Addis Ababa city boundary"
+  caption="Thematic layer: parks, rivers, buildings and the road network inside the city boundary."
+  width={1600}
+  height={921}
+/>
+
+<Figure
+  src="/img/projects/addis-riverfront-tiles/combined.webp"
+  alt="Combined layer: thematic features drawn over the basemap"
+  caption="Combined layer: urban features over the basemap for geographic reference."
+  width={1600}
+  height={921}
+/>
+
+## Key findings
+
+- **The riverside zone is built up, not empty.** The rivers wind through central neighborhoods, so the 300 m zone takes in roads and buildings as well as parks. That is the context any riverfront project has to work with.
+- **Tile size is a real constraint.** I originally generated the thematic and combined layers down to zoom 15 and the riverfront layer to zoom 17, but the highest-zoom tiles were too large to upload. Every layer is published to zoom 14. That is a common trade-off between detail and hosting limits for self-hosted tiles.
+
+## Applications
+
+City planners and developers can use the riverfront layer to target infrastructure, environmental and recreational projects along the rivers. The same tile workflow works for any city where data needs to be shared as a fast map without a map server.
+
+## Limitations
+
+- **Raster tiles are static.** Features cannot be clicked or queried, and changing the style means re-rendering the tiles.
+- **Zoom is capped at 14,** which limits street-level detail.
+- **A buffer is not an impact zone.** A fixed 300 m distance ignores terrain and actual flood extent.
+
+## Future work
+
+- Switch to vector tiles so features can be queried and restyled in the browser.
+- Combine the riverfront layer with population or land-value data to estimate who lives and works in the riverside zone.
+- Pair it with the nighttime light analysis to compare riverside growth over time.
+
+## Resources
+
+Source code and tiles: [github.com/YosefBirri/Addis-riverfront-project](https://github.com/YosefBirri/Addis-riverfront-project).
