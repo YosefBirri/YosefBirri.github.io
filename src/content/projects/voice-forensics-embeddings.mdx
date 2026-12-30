@@ -10,8 +10,7 @@ metric: { value: '0.98', label: 'validation F1, classifying speaker sex from voi
 featured: true
 order: 5
 status: published
-context: INFO 371, Advanced Methods in Data Science, University of Washington
-team: Pair project with Vincent Liu; one shared submission
+team: Built with Vincent Liu
 facts:
   - { label: Data, value: '7,078 speakers × 4 recordings = 28,312 rows; each a 128-dimensional d-vector plus speaker ID, sex and age' }
   - { label: Tasks, value: 'Speaker identification (matching), sex classification, age regression' }
@@ -30,7 +29,7 @@ import BarChart from '../../components/BarChart.astro';
 
 The US Coast Guard answers about 16,000 Mayday calls a year, and roughly 1 percent are hoaxes. Each false alarm can send boats and aircraft out at a cost of $10,000 to $250,000. In one case a single caller made 28 hoax calls, disguising his voice each time.
 
-This course scenario asked: if every caller's voice were stored as a numeric embedding, could a model tell whether a new call came from a known caller? Could it also estimate the caller's sex and age? Vincent Liu and I built one model for each question and then looked hard at whether such a system should be built at all.
+The scenario asks: if every caller's voice were stored as a numeric embedding, could a model tell whether a new call came from a known caller? Could it also estimate the caller's sex and age? Vincent Liu and I built one model for each question and then looked hard at whether such a system should be built at all.
 
 ## The problem
 
@@ -45,7 +44,7 @@ Raw audio is difficult to model directly. A speaker embedding, or **d-vector**, 
 
 ## Data and preparation
 
-The training file has 28,312 rows: 7,078 speakers with four recordings each. Every row holds the speaker ID, self-identified sex, age and the 128 embedding values (d1 to d128). There are two hidden test sets: 14,156 recordings for speaker matching, and 8,802 for sex and age, all scored on class Kaggle leaderboards.
+The training file has 28,312 rows: 7,078 speakers with four recordings each. Every row holds the speaker ID, self-identified sex, age and the 128 embedding values (d1 to d128). There are two hidden test sets: 14,156 recordings for speaker matching, and 8,802 for sex and age, all scored on Kaggle leaderboards.
 
 The training data has more female recordings than male ones (16,568 vs 11,744), which is why F1 rather than accuracy is the right metric for the sex classifier. Rows with a missing label were dropped for each task.
 
@@ -81,7 +80,7 @@ The training data has more female recordings than male ones (16,568 vs 11,744), 
   caption="Lower is better. Validation set: 20% of speakers, none of whose recordings were used in training."
 />
 
-The speaker identification predictions (k = 3) were scored on the class Kaggle leaderboard against the hidden test labels.
+The speaker identification predictions (k = 3) were scored on a Kaggle leaderboard against the hidden test labels.
 
 ## Key findings
 
@@ -91,7 +90,7 @@ The speaker identification predictions (k = 3) were scored on the class Kaggle l
 
 ## Ethics
 
-The course asked for this section to be written without AI tools. We argued that predictive models trained on historical data reproduce the inequalities already in that data. Our example was a loan-approval model trained on records of past denials, which learns to deny the same groups again and treats under-represented people unfairly. We also argued that building these models takes large collections of personal data, which can be reused for purposes the people in it never agreed to. For voice in particular, the course material also notes that voice characteristics sit on a spectrum and do not always match a person's sex assigned at birth or their gender identity. That is a further reason to be careful with a model that labels callers.
+We argued that predictive models trained on historical data reproduce the inequalities already in that data. Our example was a loan-approval model trained on records of past denials, which learns to deny the same groups again and treats under-represented people unfairly. We also argued that building these models takes large collections of personal data, which can be reused for purposes the people in it never agreed to. Voice adds a further risk: voice characteristics sit on a spectrum and do not always match a person's sex assigned at birth or their gender identity, so a model that labels callers can be confidently wrong about the people it describes.
 
 ## Applications
 
@@ -111,4 +110,4 @@ Voice matching against known hoax callers is a real need for emergency dispatch.
 
 ## Resources
 
-This was a pair submission for INFO 371 with Vincent Liu. A cleaned-up version of the code will be posted once the course permits sharing it.
+Built with Vincent Liu. A cleaned-up version of the code will be posted on GitHub.

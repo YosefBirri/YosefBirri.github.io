@@ -21,7 +21,7 @@ const toc = headings.filter((h) => h.depth === 2);
       <div class="meta">
         {d.locator !== 'none' && <Locator locator={d.locator} coords={d.coords} place={d.place} size={120} />}
         <dl>
-          <div><dt>Context</dt><dd>{d.context}</dd></div>
+          {d.context && <div><dt>Context</dt><dd>{d.context}</dd></div>}
           <div><dt>Period</dt><dd>{d.period}</dd></div>
           {d.team && <div><dt>Team</dt><dd>{d.team}</dd></div>}
           {d.facts?.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
