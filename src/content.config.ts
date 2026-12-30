@@ -27,7 +27,7 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     order: z.number(),
     status: z.enum(['published', 'in-progress']).default('in-progress'),
-    context: z.string(), // course or employer
+    context: z.string().optional(), // e.g. employer, when relevant
     team: z.string().optional(),
     repo: z.string().url().optional(),
     facts: z

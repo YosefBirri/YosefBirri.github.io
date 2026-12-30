@@ -9,15 +9,14 @@ tools: [Python, pandas, seaborn, scikit-learn, k-nearest neighbors, Model evalua
 metric: { value: '0.80', label: 'ROC AUC on the held-out test set' }
 order: 10
 status: published
-context: INFO 371, Advanced Methods in Data Science, University of Washington
-team: Group of three (Hieu Le, Vincent Liu and me); one shared submission
+team: Built with Hieu Le and Vincent Liu
 facts:
-  - { label: Data, value: '768 patient records, 8 clinical features and a binary diagnosis (course dataset; its structure matches the public Pima Indians Diabetes data with the target relabeled)' }
+  - { label: Data, value: '768 patient records, 8 clinical features and a binary diagnosis (its structure matches the public Pima Indians Diabetes dataset, with the target relabeled)' }
   - { label: Split, value: '75/25 train–test, stratified by outcome (192 test records)' }
   - { label: Software, value: 'Python, pandas, seaborn, scikit-learn' }
 metrics:
-  - { value: '0.786', label: 'test accuracy (course cutoff 0.75)' }
-  - { value: '0.796', label: 'ROC AUC (course cutoff 0.79)' }
+  - { value: '0.786', label: 'test accuracy (target 0.75)' }
+  - { value: '0.796', label: 'ROC AUC (target 0.79)' }
   - { value: '0.672', label: 'F1 score' }
   - { value: '0.627', label: 'recall: share of diagnosed patients found' }
 resumeLine: 'Built a k-nearest-neighbors classifier for atherosclerosis risk on 768 clinical records, recoding impossible zeros as missing and imputing medians, with a stratified split; reached 0.786 accuracy and 0.796 ROC AUC, evaluated with precision, recall and F1.'
@@ -38,7 +37,7 @@ Medical datasets often record missing measurements as zeros. Left alone, a "bloo
 - Explore the data, find anomalies and decide how to handle missing values.
 - Prepare a stratified train–test split.
 - Train a k-NN classifier and choose k.
-- Evaluate with accuracy, precision, recall, F1 and ROC AUC, against course cutoffs of 75% accuracy and 0.79 AUC.
+- Evaluate with accuracy, precision, recall, F1 and ROC AUC, against targets of 75% accuracy and 0.79 AUC.
 
 ## Data and preparation
 
@@ -68,7 +67,7 @@ I trained k-nearest neighbors for every k from 1 to 512 and plotted train and te
     { label: 'Recall', value: 0.627 },
   ]}
   format="dec3"
-  caption="192 held-out patients. Both course cutoffs were met: accuracy 0.786 against 0.75, and ROC AUC 0.796 against 0.79."
+  caption="192 held-out patients. Both targets were met: accuracy 0.786 against 0.75, and ROC AUC 0.796 against 0.79."
 />
 
 ## Key findings
@@ -98,4 +97,4 @@ Reviewing the notebook, I found three issues I would fix in a rebuilt version:
 
 ## Resources
 
-This was part of a group problem set for INFO 371 with Hieu Le and Vincent Liu. A cleaned-up version of the code will be posted once the course permits sharing it.
+Built with Hieu Le and Vincent Liu. A cleaned-up version of the code will be posted on GitHub.

@@ -10,11 +10,10 @@ metric: { value: '0.45', label: 'mean absolute error, 5-fold CV, US model' }
 featured: true
 order: 2
 status: published
-context: INFO 371, Advanced Methods in Data Science, University of Washington
-team: Group of three (Hieu Le, Vincent Liu and me); one shared submission
+team: Built with Hieu Le and Vincent Liu
 facts:
-  - { label: Data, value: 'Course-provided synthetic panel: 50 states × 2010–2015, 29 anonymized features (A to AC), hidden 2016 test year; 8 Canadian provinces × 2011–2014' }
-  - { label: Evaluation, value: 'Mean absolute error; hidden test sets scored on class Kaggle leaderboards' }
+  - { label: Data, value: 'Synthetic benchmark panel: 50 states × 2010–2015, 29 anonymized features (A to AC), hidden 2016 test year; 8 Canadian provinces × 2011–2014' }
+  - { label: Evaluation, value: 'Mean absolute error; hidden test sets scored on Kaggle leaderboards' }
   - { label: Software, value: 'Python, pandas, scikit-learn, XGBoost, Google Colab' }
 metrics:
   - { value: '50 × 6', label: 'states × years in the US training panel' }
@@ -30,7 +29,7 @@ import BarChart from '../../components/BarChart.astro';
 
 This project asks two questions that come up whenever data is organized by place and time. Can you forecast next year's value for every region from the regions' own history plus a set of predictors? And can a model trained in one country be used in another country that measures fewer of the same things?
 
-The data is a teaching dataset built for INFO 371. The outcome is a fictional rate (the course framed it as the prevalence of "Climate Change Denialism") in each US state, with 29 predictors that are anonymized and labeled A through AC. Because the variables have no real-world meaning, this is a methods project, not a finding about any real-world condition.
+The data is a synthetic benchmark. The outcome is a fictional rate (framed as the prevalence of "Climate Change Denialism") in each US state, with 29 predictors that are anonymized and labeled A through AC. Because the variables have no real-world meaning, this is a methods project, not a finding about any real-world condition.
 
 ## The problem
 
@@ -68,7 +67,7 @@ We trained an **XGBoost regressor** on these features and evaluated it with **5-
 
 ## Results
 
-The XGBoost model's error was consistent across folds, from 0.39 to 0.50, for an average cross-validated MAE of **0.449**. The predictions were submitted to the class Kaggle leaderboard for scoring against the hidden 2016 values.
+The XGBoost model's error was consistent across folds, from 0.39 to 0.50, for an average cross-validated MAE of **0.449**. The predictions were submitted to a Kaggle leaderboard for scoring against the hidden 2016 values.
 
 <BarChart
   title="Mean absolute error by model, US data restricted to the features Canada shares"
@@ -110,4 +109,4 @@ Reviewing the notebook for this write-up, I found two things I would change, bec
 
 ## Resources
 
-This was a group submission for INFO 371 by Hieu Le, Vincent Liu and me. The course asks each member to attempt every question before the group merges its best answers into one notebook. Following the course's AI-disclosure policy, we noted that we used an AI assistant to brainstorm ways to lower the error in the Canada transfer step. A cleaned-up version of the code will be posted once the course permits sharing it.
+Built with Hieu Le and Vincent Liu. We used an AI assistant to brainstorm ways to lower the error in the Canada transfer step. A cleaned-up version of the code will be posted on GitHub.

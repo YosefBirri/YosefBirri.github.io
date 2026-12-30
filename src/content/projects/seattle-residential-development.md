@@ -11,7 +11,6 @@ metric: { value: '24,351', label: 'residential permits analyzed' }
 featured: true
 order: 3
 status: published
-context: University of Washington, geography coursework
 facts:
   - { label: Study area, value: 'City of Seattle, by permit point and census tract' }
   - { label: Data, value: 'City of Seattle residential permits (finaled and issued), census tracts' }
